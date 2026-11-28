@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { C, T } from '@gaabe/i18n';
 import { Button, Notice } from '@gaabe/ui';
-import { addLearningPack, approveCourse, createDraftCourse, loadCourses, loadStaffContext, productionAdminEnabled, savePublicProfile, signInAdmin, signOutAdmin, submitCourseForReview, useAdminUser } from '../production';
+import { addLearningPack, approveCourse, createDraftCourse, loadCourses, loadStaffContext, productionAdminEnabled, savePublicProfile, signInAdmin, signOutAdmin, submitCourseForReview, uploadCourseMaterial, useAdminUser } from '../production';
 
 type Course = Awaited<ReturnType<typeof loadCourses>>[number];
 
@@ -31,9 +31,33 @@ export function ProductionCourses() {
     {error && <Notice tone="error">{error}</Notice>}
     {loading ? <p className="muted"><C>Loading…</C></p> : courses.length === 0 ? <p className="muted"><C>Create the first course, then add its lesson, worksheet and presentation below.</C></p> : <>
       <LearningPack courses={courses} onSaved={refresh} />
+      <CourseMaterialUpload courses={courses} />
       <div className="grid">{courses.map((course) => <CourseCard course={course} role={role} onChanged={refresh} />)}</div>
     </>}
   </section>;
+}
+
+function CourseMaterialUpload({ courses }: { courses: Course[] }) {
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget); const file = form.get('material');
+    if (!(file instanceof File) || file.size === 0) { setMessage('Choose a file to upload.'); return; }
+    setBusy(true); setMessage('');
+    try {
+      const response = await uploadCourseMaterial(String(form.get('courseId') ?? ''), file);
+      event.currentTarget.reset();
+      setMessage(`${response.asset.original_filename} uploaded privately and queued for validation.`);
+    } catch (reason) { setMessage(reason instanceof Error ? reason.message : 'Material upload failed.'); } finally { setBusy(false); }
+  }
+  return <form className="card glass-liquid stack" onSubmit={submit}>
+    <h2><C>Upload course material</C></h2>
+    <p className="muted"><C>Materials stay private while they are validated. They are not shown to learners until processing and publication are complete.</C></p>
+    <label className="field"><span><C>Course</C></span><select required name="courseId">{courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
+    <label className="field"><span><C>Material</C></span><input required name="material" type="file" accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.odp,.xls,.xlsx,.csv,.ods,.png,.jpg,.jpeg,.webp,.gif,.svg,.mp3,.wav,.m4a,.ogg,.mp4,.webm,.mov" /></label>
+    <Button type="submit" disabled={busy}>{busy ? <C>Uploading…</C> : <C>Upload privately</C>}</Button>
+    {message && <p role="status" className="muted">{message}</p>}
+  </form>;
 }
 
 function CourseCard({ course, role, onChanged }: { course: Course; role: 'owner' | 'admin' | 'teacher' | null; onChanged: () => Promise<void> }) {

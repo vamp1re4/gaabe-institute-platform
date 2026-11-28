@@ -1,0 +1,53 @@
+# API contracts
+
+## Private asset ingestion
+
+**Worker:** `gaabe-private-assets`  
+**Endpoint:** `POST /v1/assets`  
+**Caller:** authenticated staff browser only
+
+Required headers:
+
+- `Authorization: Bearer <Firebase ID token>`
+- `X-Organization-Id: <organization UUID>`
+- `X-Course-Id: <course UUID>` (optional for an unlinked library upload)
+- `X-Filename: <URI-encoded original filename>`
+- `Content-Type: <allowlisted MIME type>`
+
+The request body is the file stream. The Worker accepts files up to 25 MiB in
+this first implementation. It only accepts a recognized filename extension and
+an exactly matching MIME type. The original is written with private R2 cache
+and attachment-only metadata, then the database RPC creates the asset,
+validation job, course link and audit event atomically.
+
+Successful response:
+
+```json
+{
+  "asset": {
+    "id": "uuid",
+    "original_filename": "lesson.pdf",
+    "content_type": "application/pdf",
+    "byte_size": 12345,
+    "processingStatus": "queued"
+  }
+}
+```
+
+The response is **not** proof that a document is safe or published. `queued`
+means no processor has validated it yet. The endpoint returns `409
+asset_not_ready` for reads until the processing service marks the asset ready.
+
+## Database entrypoint
+
+`public.create_uploaded_asset(...)` is the only browser-callable path that
+creates asset metadata. It verifies the Firebase identity and staff membership,
+enforces an organization-scoped R2 key, creates the validation job and writes
+an audit event in one transaction. Direct client inserts into `public.assets`
+are revoked.
+
+## Processing boundary
+
+Only a future server-side processing service using a privileged, non-browser
+credential may update asset processing status or create derivatives. It must
+not be exposed through the Supabase Data API or a frontend environment value.

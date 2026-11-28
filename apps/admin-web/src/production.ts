@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 const configured = Boolean(import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_APP_ID && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const clients = configured ? createProductionClients(publicBackendConfig(import.meta.env)) : null;
+const assetWorkerUrl = import.meta.env.VITE_ASSET_WORKER_URL?.replace(/\/$/, '') ?? '';
 export const productionAdminEnabled = configured;
 
 export function useAdminUser() {
@@ -97,4 +98,28 @@ export async function approveCourse(courseId: string, reviewNote = '') {
   if (!clients) throw new Error('Production administration is not configured.');
   const { error } = await clients.supabase.rpc('approve_course_review', { p_course_id: courseId, p_review_note: reviewNote });
   if (error) throw error;
+}
+
+export async function uploadCourseMaterial(courseId: string, file: File) {
+  if (!clients?.auth.currentUser) throw new Error('Sign in first.');
+  if (!assetWorkerUrl) throw new Error('Private upload service is not configured for this environment.');
+  if (!file.name || !file.type || file.size < 1) throw new Error('Choose a supported, non-empty file.');
+  const organizationId = await loadStaffOrganization();
+  const token = await clients.auth.currentUser.getIdToken();
+  const response = await fetch(`${assetWorkerUrl}/v1/assets`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': file.type,
+      'x-filename': encodeURIComponent(file.name),
+      'x-organization-id': organizationId,
+      'x-course-id': courseId,
+    },
+    body: file,
+  });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(payload?.error === 'content_type_mismatch' ? 'The selected file type does not match its extension.' : 'The material could not be uploaded.');
+  }
+  return response.json() as Promise<{ asset: { id: string; original_filename: string; processingStatus: string } }>;
 }
