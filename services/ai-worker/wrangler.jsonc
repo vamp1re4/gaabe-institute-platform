@@ -17,6 +17,6 @@
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
   "vars": {
     "SUPABASE_URL": "https://amtooilfapfoocwcwqsk.supabase.co",
-    "AI_MODELS_JSON": "{}"
+    "AI_MODELS_JSON": "{\"semantic_marking\":\"gemini-2.5-flash\"}"
   }
 }
