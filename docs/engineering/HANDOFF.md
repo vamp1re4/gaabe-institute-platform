@@ -24,3 +24,8 @@
   Gemini credential or paid service was created.
 - No uploaded file is yet automatically validated or converted; it remains
   queued until CNT-002 is built and approved.
+
+## In progress
+
+- Additive worksheet-version schema: immutable published versions and question
+  snapshots are being added without replacing the existing worksheet tables.

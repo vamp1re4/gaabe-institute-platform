@@ -9,7 +9,7 @@ organization model remains so future teachers can be added without a rewrite.
 | CNT-001 | Codex | Tested, awaiting review | Private, allowlisted R2 ingestion creates an audited queued processing job and cannot publish original files. |
 | CNT-002 | Codex | Ready | Processing consumer validates files, scans/quarantines failures, and records retryable progress. Requires approval for a queue and malware/conversion provider. |
 | CNT-003 | Codex | Ready | Derived PDF/image/text previews are versioned and served only after authorization. |
-| WKS-001 | Codex | Ready | Versioned worksheet editor and question model; no historical attempt can change after a publish revision. |
+| WKS-001 | Codex | In progress | Versioned worksheet storage is implemented; editor and publish APIs remain. No historical attempt can change after a publish revision. |
 | WKS-002 | Codex | Blocked by WKS-001 | Server-confirmed autosave, conflict recovery, submission receipts and timed exams. |
 | AI-001 | Codex | Blocked by owner approval | Gemini gateway with server-only key, model routing, cost limits and prompt-injection isolation. |
 | PAY-001 | Codex | Ready | Complete an isolated Stripe test checkout and webhook-to-entitlement integration test. Never enable live mode. |
