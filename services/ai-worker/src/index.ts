@@ -47,6 +47,10 @@ async function run(fetcher: typeof fetch, env: AiWorkerEnv, jobId: string): Prom
       p_input_tokens: typeof usage.promptTokenCount === 'number' ? usage.promptTokenCount : null,
       p_output_tokens: typeof usage.candidatesTokenCount === 'number' ? usage.candidatesTokenCount : null,
     });
+    if (job.job_type === 'semantic_marking') {
+      const recorded = await rpc(fetcher, env, 'record_semantic_marking_result', { p_job_id: job.job_id });
+      if (!recorded.ok) throw new Error('marking_result_record_failed');
+    }
     return 'ack';
   } catch (error) {
     const code = error instanceof Error ? error.message.slice(0, 80) : 'unknown_ai_failure';
