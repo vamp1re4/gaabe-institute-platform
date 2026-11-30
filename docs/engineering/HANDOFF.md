@@ -58,3 +58,8 @@
 - No Gemini API key, Cloudflare Queue, or AI Worker deployment was created.
   The Gemini local-project review bridge was configured but provider calls were
   unavailable, so its suggestions were not treated as implementation evidence.
+- Additive migration `20261130184837_ai_marking_foundation.sql` adds private
+  marking-scheme versions, criteria, result records, teacher overrides, and
+  strict RLS. Deterministic grading logic is unit-tested in the shared
+  worksheet package; semantic marking execution, teacher moderation screens,
+  calibration, and grade publication have not been built or deployed.

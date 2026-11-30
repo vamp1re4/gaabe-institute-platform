@@ -108,3 +108,18 @@ failure, or exhausted request budget never grants marks, publishes content, or
 modifies grades. Feature-specific endpoints, marking limits and teacher
 moderation are still required before the AI gateway can be used.
 
+# Marking and moderation contract
+
+Marking schemes are private, versioned records tied to a specific immutable
+worksheet version. They contain teacher-approved criteria, optional exact
+answers for deterministic question types, accepted alternatives, and a
+strictness profile. Students cannot read them.
+
+Exact question types use the server-authoritative deterministic grader. Open
+answers remain pending until an AI marking job produces a validated result and,
+where required, a teacher reviews it. Results have hard database bounds from
+zero to that question's maximum marks. `apply_teacher_mark_override` is the
+only supported override path; it requires staff authorization and creates an
+immutable audit record. Grades are never student-visible until a later explicit
+publication action.
+
