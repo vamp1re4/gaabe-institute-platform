@@ -5,6 +5,7 @@
   "compatibility_date": "2026-11-23",
   "workers_dev": true,
   "r2_buckets": [{ "binding": "ASSETS", "bucket_name": "gaabe-institute-assets" }],
+  "queues": { "producers": [{ "binding": "PROCESSING_QUEUE", "queue": "gaabe-content-processing" }] },
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
   "vars": {
     "SUPABASE_URL": "https://amtooilfapfoocwcwqsk.supabase.co",

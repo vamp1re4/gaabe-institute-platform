@@ -51,3 +51,23 @@ are revoked.
 Only a future server-side processing service using a privileged, non-browser
 credential may update asset processing status or create derivatives. It must
 not be exposed through the Supabase Data API or a frontend environment value.
+# Processing workflow
+
+`POST /v1/assets` is an authenticated staff upload endpoint. After its
+transactional metadata RPC succeeds, it sends `{ "assetId": "uuid", "kind":
+"file_validation" }` to the private `gaabe-content-processing` queue. A failed
+queue publication returns `503 processing_enqueue_failed`; the client must not
+present the upload as available.
+
+The queue consumer has no browser-facing API. It claims a queued job through
+the service-role-only `claim_asset_processing_job` RPC, validates the R2 object
+against its persisted size and declared signature, then calls
+`complete_asset_validation`. Duplicate queue delivery is safe: only one
+consumer can claim a queued job. Temporary Worker or database failures use
+Cloudflare Queue retries and its configured dead-letter path.
+
+Successful signature validation changes an asset only to the private
+`processing` state. It does **not** make an original downloadable or renderable.
+Malware scanning, safe conversion, OCR, page rendering and derivative approval
+remain a separate, isolated stage.
+

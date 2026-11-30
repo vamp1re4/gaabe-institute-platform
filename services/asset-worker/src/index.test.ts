@@ -7,6 +7,7 @@ const env: AssetWorkerEnv = {
     get: vi.fn(),
     delete: vi.fn(),
   } as unknown as R2Bucket,
+  PROCESSING_QUEUE: { send: vi.fn().mockResolvedValue(undefined) } as unknown as Queue<{ assetId: string; kind: 'file_validation' }>,
   SUPABASE_URL: 'https://example.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example',
   ALLOWED_ORIGINS: 'https://admindemo.techtasks.store',
@@ -55,8 +56,20 @@ describe('asset worker', () => {
     const response = await worker.fetch(upload('lesson.pdf', 'application/pdf'), env);
     expect(response.status).toBe(201);
     expect(env.ASSETS.put).toHaveBeenCalledOnce();
+    expect(env.PROCESSING_QUEUE.send).toHaveBeenCalledWith({ assetId: expect.any(String), kind: 'file_validation' });
     expect(String(fetcher.mock.calls[1]?.[0])).toContain('/rest/v1/rpc/create_uploaded_asset');
     expect(await response.json()).toMatchObject({ asset: { id: 'asset-1', processingStatus: 'queued' } });
+  });
+
+  it('does not report success when the durable processing trigger cannot be written', async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ role: 'teacher' }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'asset-1', original_filename: 'lesson.pdf', content_type: 'application/pdf', byte_size: 6, processing_status: 'queued' }), { status: 200 }));
+    const failedQueue = { send: vi.fn().mockRejectedValue(new Error('unavailable')) } as unknown as Queue<{ assetId: string; kind: 'file_validation' }>;
+    const worker = createAssetWorker(fetcher);
+    const response = await worker.fetch(upload('lesson.pdf', 'application/pdf'), { ...env, PROCESSING_QUEUE: failedQueue });
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ error: 'processing_enqueue_failed' });
   });
 
   it('removes the private object when metadata creation fails', async () => {

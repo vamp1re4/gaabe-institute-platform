@@ -2,10 +2,13 @@ import { validateUpload } from './validation';
 
 export interface AssetWorkerEnv {
   ASSETS: R2Bucket;
+  PROCESSING_QUEUE: Queue<ProcessingMessage>;
   SUPABASE_URL: string;
   SUPABASE_PUBLISHABLE_KEY: string;
   ALLOWED_ORIGINS: string;
 }
+
+type ProcessingMessage = { assetId: string; kind: 'file_validation' };
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff' };
@@ -99,6 +102,13 @@ export function createAssetWorker(fetcher: typeof fetch = fetch) {
           return json({ error: 'metadata_failed' }, 502, requestCors);
         }
         const asset = await stored.json() as { id: string; original_filename: string; content_type: string; byte_size: number; processing_status: string };
+        try {
+          await env.PROCESSING_QUEUE.send({ assetId, kind: 'file_validation' });
+        } catch {
+          // The metadata row remains queued, but do not report this as a
+          // successful upload when the durable processing trigger failed.
+          return json({ error: 'processing_enqueue_failed', assetId }, 503, requestCors);
+        }
         return json({ asset: { ...asset, processingStatus: asset.processing_status } }, 201, requestCors);
       }
 

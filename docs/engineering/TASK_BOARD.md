@@ -7,7 +7,7 @@ organization model remains so future teachers can be added without a rewrite.
 | ID | Owner | Status | Acceptance criteria |
 |---|---|---|---|
 | CNT-001 | Codex | Tested, awaiting review | Private, allowlisted R2 ingestion creates an audited queued processing job and cannot publish original files. |
-| CNT-002 | Codex | Ready | Processing consumer validates files, scans/quarantines failures, and records retryable progress. Requires approval for a queue and malware/conversion provider. |
+| CNT-002 | Codex | Tested, awaiting review | Queue consumer verifies persisted file signatures and size, quarantines invalid objects, and records bounded retryable failures. Provisioning the Queue and an isolated malware/conversion service requires approval. |
 | CNT-003 | Codex | Ready | Derived PDF/image/text previews are versioned and served only after authorization. |
 | WKS-001 | Codex | In progress | Versioned worksheet storage is implemented; editor and publish APIs remain. No historical attempt can change after a publish revision. |
 | WKS-002 | Codex | Blocked by WKS-001 | Server-confirmed autosave, conflict recovery, submission receipts and timed exams. |

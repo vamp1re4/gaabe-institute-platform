@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "gaabe-content-processing",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "r2_buckets": [{ "binding": "ASSETS", "bucket_name": "gaabe-institute-assets" }],
+  "queues": {
+    "consumers": [{
+      "queue": "gaabe-content-processing",
+      "max_batch_size": 5,
+      "max_batch_timeout": 30,
+      "max_retries": 3,
+      "dead_letter_queue": "gaabe-content-processing-dlq",
+      "max_concurrency": 2
+    }]
+  },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
+  "vars": { "SUPABASE_URL": "https://amtooilfapfoocwcwqsk.supabase.co", "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_qfbZVigtoCVriT178cbXIw_w4YwFqAh" }
+}
