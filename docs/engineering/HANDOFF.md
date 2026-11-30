@@ -50,3 +50,11 @@
   reconnect recovery interface, marking, and result publishing remain separate
   work. The local Supabase stack was unavailable, so this migration has had
   static review but not a live PostgreSQL replay.
+- Additive migration `20261130183908_ai_gateway_foundation.sql` and the
+  `gaabe-ai-gateway` Worker source establish queued, server-only Gemini job
+  processing. It separates trusted teacher context from untrusted document or
+  student data, uses configurable model aliases, JSON-schema output contracts,
+  bounded retry, audit-ready job state, and organization request budgets.
+- No Gemini API key, Cloudflare Queue, or AI Worker deployment was created.
+  The Gemini local-project review bridge was configured but provider calls were
+  unavailable, so its suggestions were not treated as implementation evidence.

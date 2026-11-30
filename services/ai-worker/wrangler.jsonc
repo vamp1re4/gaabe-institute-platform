@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "gaabe-ai-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "queues": {
+    "consumers": [{
+      "queue": "gaabe-ai-jobs",
+      "max_batch_size": 2,
+      "max_batch_timeout": 30,
+      "max_retries": 3,
+      "dead_letter_queue": "gaabe-ai-jobs-dlq",
+      "max_concurrency": 1
+    }]
+  },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
+  "vars": {
+    "SUPABASE_URL": "https://amtooilfapfoocwcwqsk.supabase.co",
+    "AI_MODELS_JSON": "{}"
+  }
+}

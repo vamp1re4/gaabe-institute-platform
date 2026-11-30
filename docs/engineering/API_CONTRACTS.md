@@ -92,3 +92,19 @@ Question payloads for draft replacement are structured JSON objects containing
 teacher changes go through a new draft so historical student answers retain the
 exact questions they were shown.
 
+# AI gateway contract
+
+The `gaabe-ai-gateway` Worker is queue-consumer only: browsers cannot call it
+and never receive a Gemini credential. A future authorized feature endpoint may
+enqueue only `{ "jobId": "uuid" }`. The Worker claims that job through a
+service-role-only RPC, resolves its logical model alias from Worker
+configuration, and submits a JSON-only request to Gemini.
+
+Each job contains separately stored `trusted_context` (teacher-approved rubric
+or instruction) and `untrusted_input` (student answer or uploaded text). The
+gateway makes that separation explicit in its prompt envelope and validates the
+returned JSON before recording it. A malformed result, missing alias, provider
+failure, or exhausted request budget never grants marks, publishes content, or
+modifies grades. Feature-specific endpoints, marking limits and teacher
+moderation are still required before the AI gateway can be used.
+

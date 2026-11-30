@@ -11,7 +11,7 @@ organization model remains so future teachers can be added without a rewrite.
 | CNT-003 | Codex | Ready | Derived PDF/image/text previews are versioned and served only after authorization. |
 | WKS-001 | Codex | Under review | Versioned worksheet storage, teacher draft replacement and owner-controlled publishing APIs are implemented. The visual editor remains. |
 | WKS-002 | Codex | Under review | Server-confirmed optimistic answer saves, duplicate-safe open attempts and submission receipts are implemented. Student UI integration, exams and reconnection UX remain. |
-| AI-001 | Codex | Blocked by owner approval | Gemini gateway with server-only key, model routing, cost limits and prompt-injection isolation. |
+| AI-001 | Codex | Under review | Source-only Gemini queue gateway, model aliases, structured-output validation, job records and request budgets are implemented. Credential, Queue provisioning, live testing and feature-specific enqueue endpoints remain. |
 | PAY-001 | Codex | Ready | Complete an isolated Stripe test checkout and webhook-to-entitlement integration test. Never enable live mode. |
 | OPS-001 | Codex | Ready | Reconcile monitoring, backups, incident procedures and client-account handover. |
 

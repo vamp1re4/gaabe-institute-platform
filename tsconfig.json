@@ -14,5 +14,5 @@
     "resolveJsonModule": true,
     "types": ["vite/client"]
   },
-  "include": ["apps/*/src", "packages/*/src", "services/asset-worker/src", "services/asset-worker/worker-configuration.d.ts", "services/content-processing-worker/src", "services/content-processing-worker/worker-configuration.d.ts", "services/payments-worker/src", "services/payments-worker/worker-configuration.d.ts", "services/email-worker/src", "services/email-worker/worker-configuration.d.ts", "vitest.config.ts"]
+  "include": ["apps/*/src", "packages/*/src", "services/asset-worker/src", "services/asset-worker/worker-configuration.d.ts", "services/content-processing-worker/src", "services/content-processing-worker/worker-configuration.d.ts", "services/ai-worker/src", "services/ai-worker/worker-configuration.d.ts", "services/payments-worker/src", "services/payments-worker/worker-configuration.d.ts", "services/email-worker/src", "services/email-worker/worker-configuration.d.ts", "vitest.config.ts"]
 }
