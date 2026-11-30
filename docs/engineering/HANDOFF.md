@@ -42,3 +42,11 @@
 
 - Additive worksheet-version schema: immutable published versions and question
   snapshots are being added without replacing the existing worksheet tables.
+- Additive migration `20261130182901_worksheet_runtime_apis.sql` introduces
+  optimistic teacher draft updates, owner-controlled publish transitions,
+  version-pinned student attempts, server-confirmed answer saves, and
+  submission receipts. It has not been applied to Supabase.
+- The visual worksheet editor, student production UI integration, timed exams,
+  reconnect recovery interface, marking, and result publishing remain separate
+  work. The local Supabase stack was unavailable, so this migration has had
+  static review but not a live PostgreSQL replay.

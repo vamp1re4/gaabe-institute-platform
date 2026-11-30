@@ -71,3 +71,24 @@ Successful signature validation changes an asset only to the private
 Malware scanning, safe conversion, OCR, page rendering and derivative approval
 remain a separate, isolated stage.
 
+# Worksheet runtime RPCs
+
+All worksheet RPCs require an authenticated Gaabe Firebase JWT. They are
+server-authoritative and are the supported production write path; browser
+clients do not receive permission to write attempt records directly.
+
+| RPC | Caller | Input | Result / errors |
+|---|---|---|---|
+| `create_worksheet_draft` | authorized teacher | worksheet UUID, title, instruction object | next immutable-version draft |
+| `replace_worksheet_draft_questions` | authorized teacher | draft UUID, its current `updated_at`, question array | saved draft; rejects stale editor updates |
+| `publish_worksheet_draft` | organization owner | draft UUID | archives the previous published revision, then publishes exactly one replacement |
+| `begin_worksheet_attempt` | eligible learner | published version UUID | existing open attempt or a new pinned attempt |
+| `save_worksheet_answer` | attempt owner | attempt UUID, version-question UUID, JSON answer, expected revision | next answer revision; rejects stale saves and oversized payloads |
+| `submit_worksheet_attempt` | attempt owner | attempt UUID | server-generated submission receipt after required-answer validation |
+
+Question payloads for draft replacement are structured JSON objects containing
+`position`, `question_type`, `prompt`, optional `configuration`,
+`maximum_marks`, and optional `required`. A published version is never edited:
+teacher changes go through a new draft so historical student answers retain the
+exact questions they were shown.
+
