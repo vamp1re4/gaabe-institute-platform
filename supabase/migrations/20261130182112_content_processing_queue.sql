@@ -18,6 +18,7 @@ security definer
 set search_path = public, private, pg_temp
 as $$
 begin
+  return query
   with candidate as (
     select job.id
     from public.asset_processing_jobs job
@@ -35,7 +36,6 @@ begin
     where job.id = candidate.id
     returning job.id, job.asset_id, job.organization_id, job.attempt_count
   )
-  return query
   select job.id, asset.id, job.organization_id, asset.r2_key, asset.original_filename,
          asset.content_type, asset.byte_size, job.attempt_count
   from claimed_job job
