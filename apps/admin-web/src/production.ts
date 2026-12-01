@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 const configured = Boolean(import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_APP_ID && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const clients = configured ? createProductionClients(publicBackendConfig(import.meta.env)) : null;
 const assetWorkerUrl = import.meta.env.VITE_ASSET_WORKER_URL?.replace(/\/$/, '') ?? '';
-const aiWorkerUrl = import.meta.env.VITE_AI_WORKER_URL?.replace(/\/$/, '') ?? '';
+const aiWorkerUrl = import.meta.env.VITE_AI_WORKER_URL?.replace(/\/$/, '') ?? 'https://gaabe-ai-gateway.shahulaan8.workers.dev';
 export const productionAdminEnabled = configured;
 
 export function useAdminUser() {
