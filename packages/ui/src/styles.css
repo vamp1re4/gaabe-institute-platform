@@ -1214,6 +1214,21 @@ button, a, input, select, textarea { transition: color 160ms ease, background-co
 
 /* Student portal: calm frosted minimalism — teal light, not decorative glass. */
 .app-shell-frosted {
+  /* Scope semantic tokens here too: the retired visual shell used scoped
+     variables, whose selector specificity otherwise beats :root tokens. */
+  --bg: #f5fbfa;
+  --surface: #ffffff;
+  --surface-2: #d9faf6;
+  --surface-elevated: #ffffff;
+  --text: #062c30;
+  --text-muted: #48696b;
+  --border: #c5e4e1;
+  --primary: #0b6b6e;
+  --primary-hover: #062c30;
+  --primary-contrast: #ffffff;
+  --accent: #2e7d5b;
+  --accent-soft: #d6f7e8;
+  --focus: #0b6b6e;
   --header-bg: rgb(217 250 246 / .88);
   background: radial-gradient(circle at 92% -5%, rgb(130 236 228 / .32), transparent 31rem), linear-gradient(145deg, #f5fbfa 15%, #ecf8f7 55%, #f5fbfa);
 }
@@ -1229,7 +1244,23 @@ button, a, input, select, textarea { transition: color 160ms ease, background-co
 .app-shell-frosted .slide { background: linear-gradient(145deg, var(--ocean-950), var(--ocean-800)); border-color: var(--ocean-400); }
 
 /* Admin portal: information-rich ocean surfaces with restrained translucency. */
-.app-shell-liquid { background: var(--bg); }
+.app-shell-liquid {
+  --bg: #f5fbfa;
+  --surface: #ffffff;
+  --surface-2: #d9faf6;
+  --surface-elevated: #ffffff;
+  --text: #062c30;
+  --text-muted: #48696b;
+  --border: #c5e4e1;
+  --primary: #0b6b6e;
+  --primary-hover: #062c30;
+  --primary-contrast: #ffffff;
+  --accent: #2e7d5b;
+  --accent-soft: #d6f7e8;
+  --focus: #0b6b6e;
+  --header-bg: #d9faf6;
+  background: var(--bg);
+}
 .app-shell-liquid .site-header { background: var(--header-bg); border-block-end: 1px solid var(--border); backdrop-filter: blur(10px); }
 .app-shell-liquid .brand-mark { background: var(--ocean-950); color: var(--ocean-200); }
 .app-shell-liquid .admin-main { background: radial-gradient(circle at 92% 0%, rgb(130 236 228 / .2), transparent 27rem), var(--bg); }
@@ -1237,7 +1268,43 @@ button, a, input, select, textarea { transition: color 160ms ease, background-co
 .app-shell-liquid .admin-side a[aria-current='page'] { background: var(--ocean-50); color: var(--ocean-950); box-shadow: inset 3px 0 var(--ocean-800); }
 
 :root[data-theme='dark'] .app-shell-frosted,
-:root[data-theme='dark'] .app-shell-liquid { background: var(--bg); }
+:root[data-theme='dark'] .app-shell-liquid {
+  --bg: #041c20;
+  --surface: #062c30;
+  --surface-2: #0b3539;
+  --surface-elevated: #104348;
+  --text: #d9faf6;
+  --text-muted: #a3c9c7;
+  --border: #245458;
+  --primary: #2ed4c7;
+  --primary-hover: #82ece4;
+  --primary-contrast: #062c30;
+  --accent: #5ebe97;
+  --accent-soft: #0e3b2e;
+  --focus: #82ece4;
+  --header-bg: #062c30;
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .app-shell-frosted,
+  :root:not([data-theme='light']) .app-shell-liquid {
+    --bg: #041c20;
+    --surface: #062c30;
+    --surface-2: #0b3539;
+    --surface-elevated: #104348;
+    --text: #d9faf6;
+    --text-muted: #a3c9c7;
+    --border: #245458;
+    --primary: #2ed4c7;
+    --primary-hover: #82ece4;
+    --primary-contrast: #062c30;
+    --accent: #5ebe97;
+    --accent-soft: #0e3b2e;
+    --focus: #82ece4;
+    --header-bg: #062c30;
+  }
+}
 :root[data-theme='dark'] .app-shell-frosted { background: radial-gradient(circle at 92% -5%, rgb(15 163 168 / .18), transparent 31rem), var(--bg); }
 :root[data-theme='dark'] .app-shell-frosted .site-header,
 :root[data-theme='dark'] .app-shell-liquid .site-header { background: var(--header-bg); }
