@@ -1,5 +1,17 @@
 # Handoff — content foundation
 
+## 2026-12-01 — Institute management foundation
+
+- Applied `20261201170000_institute_management_foundation.sql` to Supabase.
+- Adds organization-scoped academic years, classrooms, teacher and learner
+  membership, attendance sessions/records, and published announcements.
+- Direct table mutation is blocked by RLS; staff-only SECURITY DEFINER RPCs
+  create academic years/classes, enroll learners, record attendance, and
+  publish announcements. Learners may only read their own attendance and
+  announcements addressed to their active classroom.
+- This is backend foundation only. Admin/student management screens and
+  operational end-to-end testing remain unfinished.
+
 ## 2026-12-01 — AI marking workflow recovery
 
 ### Implemented and deployed
