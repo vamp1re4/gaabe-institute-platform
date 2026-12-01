@@ -1222,6 +1222,9 @@ button, a, input, select, textarea { transition: color 160ms ease, background-co
 .app-shell-frosted .card { background: rgb(255 255 255 / .88); border-color: var(--glass-border); box-shadow: var(--shadow); backdrop-filter: blur(8px); }
 .app-shell-frosted .hero { background: linear-gradient(145deg, var(--ocean-950), var(--ocean-800)); color: #fff; border-block-end: 0; }
 .app-shell-frosted .hero p { color: #d9faf6; }
+.app-shell-frosted .btn-gold, .app-shell-frosted .badge-gold { background: var(--accent); color: #ffffff; }
+.app-shell-frosted .btn-gold:hover { background: var(--emerald-700); }
+.app-shell-frosted .notice { border-inline-start-color: var(--info); background: color-mix(in srgb, var(--info) 9%, var(--surface)); }
 .app-shell-frosted .progress > span { background: var(--ocean-600); }
 .app-shell-frosted .slide { background: linear-gradient(145deg, var(--ocean-950), var(--ocean-800)); border-color: var(--ocean-400); }
 
