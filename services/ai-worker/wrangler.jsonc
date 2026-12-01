@@ -5,6 +5,7 @@
   "compatibility_date": "2026-11-30",
   "workers_dev": false,
   "queues": {
+    "producers": [{ "binding": "AI_JOBS", "queue": "gaabe-ai-jobs" }],
     "consumers": [{
       "queue": "gaabe-ai-jobs",
       "max_batch_size": 2,
@@ -17,6 +18,8 @@
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 }, "traces": { "enabled": true, "head_sampling_rate": 0.01 } },
   "vars": {
     "SUPABASE_URL": "https://amtooilfapfoocwcwqsk.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_qfbZVigtoCVriT178cbXIw_w4YwFqAh",
+    "ALLOWED_ORIGIN": "https://admindemo.techtasks.store",
     "AI_MODELS_JSON": "{\"semantic_marking\":\"gemini-2.5-flash\"}"
   }
 }
