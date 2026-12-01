@@ -92,6 +92,12 @@ export async function loadGuardianChildSummary(learnerUid: string) {
   if (error || !data) throw error ?? new Error('Guardian summary is unavailable.');
   return data as GuardianSummary;
 }
+export async function loadMyRecommendations() {
+  if (!clients) return [] as Array<{ id: string; title: string; body: string; locale: string }>;
+  const { data, error } = await clients.supabase.from('learning_recommendations').select('id,title,body,locale,created_at').eq('status','published').order('created_at',{ascending:false});
+  if (error) throw error;
+  return data ?? [];
+}
 
 /** Starts Stripe-hosted test Checkout. The browser never receives Stripe secrets. */
 export async function startTestCheckout(plan: 'standard' | 'premium') {

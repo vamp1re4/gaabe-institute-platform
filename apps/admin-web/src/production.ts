@@ -242,3 +242,22 @@ export async function loadCalibrationMetrics(markingSchemeId: string) {
   if (error) throw error;
   return (data?.[0] ?? null) as { sample_count: number; compared_count: number; mean_absolute_error: number; over_mark_count: number; under_mark_count: number } | null;
 }
+
+export async function loadStaffLearners() {
+  if (!clients) return [];
+  const { data, error } = await clients.supabase.rpc('list_staff_learners');
+  if (error) throw error;
+  return (data ?? []) as Array<{ firebase_uid: string; display_name: string; email: string | null }>;
+}
+export async function linkGuardian(input: { guardianEmail: string; learnerUid: string; evidence: string }) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('link_guardian_to_learner', { p_guardian_email: input.guardianEmail, p_learner_uid: input.learnerUid, p_evidence_reference: input.evidence });
+  if (error) throw error;
+}
+export async function createAndPublishRecommendation(input: { learnerUid: string; title: string; body: string; locale: string }) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { data, error } = await clients.supabase.rpc('create_learning_recommendation', { p_learner_uid: input.learnerUid, p_title: input.title, p_body: input.body, p_locale: input.locale });
+  if (error || !data) throw error ?? new Error('Recommendation could not be created.');
+  const { error: publishError } = await clients.supabase.rpc('publish_learning_recommendation', { p_id: (data as { id: string }).id });
+  if (publishError) throw publishError;
+}

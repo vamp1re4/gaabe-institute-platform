@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { C, T } from '@gaabe/i18n';
 import { Notice, ProgressBar } from '@gaabe/ui';
-import { useProductionUser } from '../production-auth';
+import { loadMyRecommendations, useProductionUser } from '../production-auth';
 import { useLiveLessonProgress, usePublishedCourses } from '../production-content';
 
 export function Dashboard() {
@@ -9,11 +10,13 @@ export function Dashboard() {
   const { courses, loading } = usePublishedCourses();
   const lessons = courses.flatMap((course) => course.course_modules.flatMap((module) => module.lessons.map((lesson) => ({ ...lesson, course }))));
   const { completed } = useLiveLessonProgress(lessons.map((lesson) => lesson.id));
+  const [recommendations,setRecommendations]=useState<Array<{id:string;title:string;body:string}>>([]);
+  useEffect(()=>{if(user) void loadMyRecommendations().then(setRecommendations).catch(()=>undefined);},[user?.uid]);
 
   return <div className="container page stack">
     <h1><T k="dashboard.title" /></h1>
     {!user && <Notice><Link to="/sign-in"><T k="nav.signIn" /></Link> <C>to save your learning progress across devices.</C></Notice>}
-    {loading ? <p className="muted"><C>Loading learning progress…</C></p> : courses.length === 0 ? <p className="muted"><C>No approved courses are available yet.</C></p> : <>
+    {recommendations.length>0&&<section className="card stack"><h2><C>Your teacher's recommendations</C></h2>{recommendations.map(item=><article key={item.id}><strong>{item.title}</strong><p>{item.body}</p></article>)}</section>}{loading ? <p className="muted"><C>Loading learning progress…</C></p> : courses.length === 0 ? <p className="muted"><C>No approved courses are available yet.</C></p> : <>
       <h2><T k="dashboard.enrolled" /></h2>
       <div className="grid">
         {courses.map((course) => {
