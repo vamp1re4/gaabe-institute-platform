@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 const configured = Boolean(import.meta.env.VITE_FIREBASE_API_KEY && import.meta.env.VITE_FIREBASE_APP_ID && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const clients = configured ? createProductionClients(publicBackendConfig(import.meta.env)) : null;
 const assetWorkerUrl = import.meta.env.VITE_ASSET_WORKER_URL?.replace(/\/$/, '') ?? '';
+const aiWorkerUrl = import.meta.env.VITE_AI_WORKER_URL?.replace(/\/$/, '') ?? '';
 export const productionAdminEnabled = configured;
 
 export function useAdminUser() {
@@ -122,4 +123,30 @@ export async function uploadCourseMaterial(courseId: string, file: File) {
     throw new Error(payload?.error === 'content_type_mismatch' ? 'The selected file type does not match its extension.' : 'The material could not be uploaded.');
   }
   return response.json() as Promise<{ asset: { id: string; original_filename: string; processingStatus: string } }>;
+}
+
+export async function loadMarkingResults() {
+  if (!clients) return [];
+  const { data, error } = await clients.supabase.from('marking_results').select('id, status, maximum_marks, awarded_marks, student_feedback, created_at, marking_scheme_version_id').order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function overrideMark(resultId: string, marks: number, reason: string) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('apply_teacher_mark_override', { p_marking_result_id: resultId, p_awarded_marks: marks, p_reason: reason });
+  if (error) throw error;
+}
+
+export async function publishMark(resultId: string) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('publish_marking_result', { p_marking_result_id: resultId });
+  if (error) throw error;
+}
+
+export async function enqueueSemanticMarking(input: { attemptId: string; questionId: string; markingSchemeId: string }) {
+  if (!clients?.auth.currentUser || !aiWorkerUrl) throw new Error('AI marking is not configured for this environment.');
+  const response = await fetch(`${aiWorkerUrl}/v1/ai/semantic-marking`, { method: 'POST', headers: { authorization: `Bearer ${await clients.auth.currentUser.getIdToken()}`, 'content-type': 'application/json' }, body: JSON.stringify(input) });
+  if (!response.ok) throw new Error('The marking job could not be queued.');
+  return response.json() as Promise<{ jobId: string; status: 'queued' }>;
 }

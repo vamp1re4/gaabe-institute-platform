@@ -3,10 +3,12 @@ import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { C, T } from '@gaabe/i18n';
 import { NotFoundPanel, SiteShell, type NavItem } from '@gaabe/ui';
 import { ProductionCourses } from './pages/ProductionCourses';
+import { Marking } from './pages/Marking';
 
 const NAV: NavItem[] = [
   { to: '/', labelKey: 'admin.nav.dashboard' },
   { to: '/courses', labelKey: 'admin.nav.courses' },
+  { to: '/marking', labelKey: 'admin.nav.worksheets' },
 ];
 
 function Page({ title, children }: { title: ReactNode; children: ReactNode }) {
@@ -46,6 +48,7 @@ export function App() {
     <AdminBody><Routes>
       <Route path="/" element={<Dashboard />} />
       <Route path="/courses" element={<Courses />} />
+      <Route path="/marking" element={<Page title={<C>Marking review</C>}><Marking /></Page>} />
       <Route path="*" element={<NotFoundPanel homeLink={<Link className="btn" to="/"><T k="error.goHome" /></Link>} />} />
     </Routes></AdminBody>
   </SiteShell>;
