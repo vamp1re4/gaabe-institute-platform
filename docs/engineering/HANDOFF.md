@@ -1,5 +1,48 @@
 # Handoff — content foundation
 
+## 2026-12-01 — AI marking workflow recovery
+
+### Implemented and deployed
+
+- Applied Supabase migrations for durable AI marking workflow, teacher-owned
+  batch items and progress, calibration controls and metrics, bilingual
+  marking settings, learner-safe published-result reads, and marking-scheme
+  authoring. The exact migration sources are under `supabase/migrations/`.
+- Deployed `gaabe-ai-gateway` version `aef70ed6-36f0-4476-9362-22d177077caf`.
+  It now dispatches teacher-created batches to `gaabe-ai-jobs`, validates a
+  structured semantic-marking result, and recovers an already-completed job's
+  durable result projection on queue redelivery instead of overwriting a
+  teacher override.
+- Deployed the staff portal version
+  `76a73ce0-c72c-42f0-8542-2472c5fa21a1` at `admindemo.techtasks.store` with
+  marking-scheme authoring, language/strictness controls, batch selection and
+  progress, calibration controls, moderation overrides and publication.
+- Deployed the student portal version
+  `2a7b2686-2a1c-452f-a15a-3f2d91df6d75` at `clientdemo.techtasks.store`; its
+  Results screen now reads only the signed-in learner's published, question-
+  level results via a server-authorized RPC.
+
+### Verified during implementation
+
+- `npm run typecheck` passed.
+- Both Vite production builds passed.
+- `npm run typecheck:ai` passed.
+- `services/ai-worker/src/schemas.test.ts` passed (3 tests).
+- The AI Worker `/health` endpoint returned `{ "service": "ai-gateway", "ready": true }`.
+- Post-deployment database inspection confirmed the batch, calibration,
+  learner-results, settings and semantic-marking RPCs exist.
+
+### Important remaining verification
+
+- No real worksheet attempts or teacher account existed in the production
+  database during this session, so no live Gemini call, authenticated batch,
+  calibration comparison, moderation action, or learner-result view was run.
+- Formal integration, RLS adversarial, queue retry, browser/device, and Gemini
+  quality tests remain intentionally deferred; the system must not be called
+  academically validated until a teacher reviews calibration samples.
+- Student result publication intentionally remains teacher-controlled. AI jobs
+  are forced into review and cannot publish marks.
+
 ## Implemented on `codex/content-foundation`
 
 - Additive migration `20261128123857_content_processing_foundation.sql`.

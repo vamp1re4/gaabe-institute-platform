@@ -150,3 +150,95 @@ export async function enqueueSemanticMarking(input: { attemptId: string; questio
   if (!response.ok) throw new Error('The marking job could not be queued.');
   return response.json() as Promise<{ jobId: string; status: 'queued' }>;
 }
+
+export async function enqueueMarkingBatch(input: { markingSchemeId: string; attemptIds: string[] }) {
+  if (!clients?.auth.currentUser || !aiWorkerUrl) throw new Error('AI marking is not configured for this environment.');
+  if (input.attemptIds.length === 0 || input.attemptIds.length > 100) throw new Error('Select between 1 and 100 submitted worksheets.');
+  const response = await fetch(`${aiWorkerUrl}/v1/ai/semantic-marking/batches`, {
+    method: 'POST', headers: { authorization: `Bearer ${await clients.auth.currentUser.getIdToken()}`, 'content-type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw new Error('The marking batch could not be queued.');
+  return response.json() as Promise<{ batchId: string; queuedJobs: number; totalAnswers: number }>;
+}
+
+export async function loadMarkingSchemes() {
+  if (!clients) return [];
+  const { data, error } = await clients.supabase.from('marking_scheme_versions').select('id, worksheet_version_id, version_number, status, strictness, marking_language, marking_options, teacher_instructions, created_at').order('created_at', { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function loadWorksheetVersionsForMarking() {
+  if (!clients) return [];
+  const { data, error } = await clients.supabase.from('worksheet_versions').select('id, title, version_number, status').in('status', ['published', 'draft']).order('created_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function loadWorksheetVersionQuestions(versionId: string) {
+  if (!clients || !versionId) return [];
+  const { data, error } = await clients.supabase.from('worksheet_version_questions').select('id, position, prompt, maximum_marks').eq('worksheet_version_id', versionId).order('position');
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function createMarkingSchemeDraft(input: { worksheetVersionId: string; language: string; instructions: string }) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { data, error } = await clients.supabase.rpc('create_marking_scheme_draft', { p_worksheet_version_id: input.worksheetVersionId, p_marking_language: input.language, p_teacher_instructions: input.instructions });
+  if (error || !data) throw error ?? new Error('Could not create marking scheme.');
+  return data as { id: string };
+}
+
+export async function replaceMarkingCriteria(markingSchemeId: string, criteria: Array<{ question_id: string; position: number; maximum_marks: number; criterion: string; accepted_alternatives: string[] }>) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('replace_marking_criteria', { p_marking_scheme_version_id: markingSchemeId, p_criteria: criteria });
+  if (error) throw error;
+}
+
+export async function approveMarkingScheme(markingSchemeId: string) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('approve_marking_scheme', { p_marking_scheme_version_id: markingSchemeId });
+  if (error) throw error;
+}
+
+export async function loadMarkingBatches() {
+  if (!clients) return [];
+  const { data, error } = await clients.supabase.from('ai_marking_batches').select('id, marking_scheme_version_id, status, total_answers, completed_answers, failed_answers, created_at, completed_at').order('created_at', { ascending: false }).limit(25);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function loadSubmittedAttempts(markingSchemeId: string) {
+  if (!clients || !markingSchemeId) return [];
+  const { data: scheme, error: schemeError } = await clients.supabase.from('marking_scheme_versions').select('worksheet_version_id').eq('id', markingSchemeId).maybeSingle();
+  if (schemeError || !scheme) throw schemeError ?? new Error('Marking scheme not found.');
+  const { data, error } = await clients.supabase.from('worksheet_attempts').select('id, learner_uid, submitted_at').eq('worksheet_version_id', scheme.worksheet_version_id).not('submitted_at', 'is', null).order('submitted_at', { ascending: false }).limit(100);
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function saveMarkingSettings(input: { markingSchemeId: string; strictness: string; markingLanguage: string; teacherInstructions: string }) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('update_marking_scheme_settings', {
+    p_marking_scheme_version_id: input.markingSchemeId, p_strictness: input.strictness,
+    p_marking_language: input.markingLanguage, p_marking_options: {}, p_teacher_instructions: input.teacherInstructions,
+  });
+  if (error) throw error;
+}
+
+export async function saveCalibrationSample(input: { markingSchemeId: string; attemptId: string; teacherScore: number; notes: string }) {
+  if (!clients) throw new Error('Production administration is not configured.');
+  const { error } = await clients.supabase.rpc('add_ai_marking_calibration_sample', {
+    p_marking_scheme_version_id: input.markingSchemeId, p_attempt_id: input.attemptId,
+    p_teacher_score: input.teacherScore, p_notes: input.notes || null,
+  });
+  if (error) throw error;
+}
+
+export async function loadCalibrationMetrics(markingSchemeId: string) {
+  if (!clients || !markingSchemeId) return null;
+  const { data, error } = await clients.supabase.rpc('get_ai_marking_calibration_metrics', { p_marking_scheme_version_id: markingSchemeId });
+  if (error) throw error;
+  return (data?.[0] ?? null) as { sample_count: number; compared_count: number; mean_absolute_error: number; over_mark_count: number; under_mark_count: number } | null;
+}
