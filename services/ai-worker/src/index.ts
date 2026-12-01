@@ -41,6 +41,18 @@ async function run(fetcher: typeof fetch, env: AiWorkerEnv, jobId: string): Prom
     const payload = await response.json() as Record<string, unknown>;
     const output = JSON.parse(text(payload)) as unknown;
     if (!validateOutput(job.job_type, output)) throw new Error('invalid_structured_output');
+    if (job.job_type === 'semantic_marking') {
+      const criteria = job.trusted_context.criteria;
+      if (!Array.isArray(criteria) || criteria.length === 0) throw new Error('missing_approved_criteria');
+      const maximum = criteria.reduce((total: number, item: unknown) => {
+        if (!item || typeof item !== 'object') throw new Error('invalid_criteria');
+        const value = Number((item as Record<string, unknown>).maximum_marks);
+        if (!Number.isFinite(value) || value < 0) throw new Error('invalid_criteria');
+        return total + value;
+      }, 0);
+      if (Number((output as Record<string, unknown>).awarded_marks) > maximum) throw new Error('marks_exceed_maximum');
+      (output as Record<string, unknown>).review_required = true;
+    }
     const usage = (payload.usageMetadata ?? {}) as Record<string, unknown>;
     await complete(fetcher, env, job, (output as Record<string, unknown>).review_required ? 'review_required' : 'succeeded', {
       p_result: output, p_model_name: model,
@@ -83,8 +95,8 @@ export function createAiWorker(fetcher: typeof fetch = fetch) {
       for (const message of batch.messages) {
         const body = message.body as Partial<AiMessage>;
         if (!body || typeof body.jobId !== 'string' || !uuid.test(body.jobId)) { message.ack(); continue; }
-        try { (await run(fetcher, env, body.jobId)) === 'retry' ? message.retry() : message.ack(); }
-        catch { message.retry(); }
+        try { (await run(fetcher, env, body.jobId)) === 'retry' ? message.retry({ delaySeconds: 300 }) : message.ack(); }
+        catch { message.retry({ delaySeconds: 300 }); }
       }
     },
   } satisfies ExportedHandler<AiWorkerEnv>;
