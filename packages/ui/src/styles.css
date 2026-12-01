@@ -1340,3 +1340,25 @@ th { background: var(--surface-2); color: var(--text); }
 [dir='rtl'] .theme-select { direction: rtl; }
 [dir='rtl'] .admin-side a[aria-current='page'] { box-shadow: inset -3px 0 var(--ocean-800); }
 @media (max-width: 42rem) { .admin-main { padding-inline: var(--space-3); } .card { padding: var(--space-4); } .theme-select { max-inline-size: 5.5rem; } }
+
+/* Final dark-mode overrides intentionally follow every retired visual-shell
+   rule. Their specificity prevents blue/red legacy ambience in System mode. */
+:root[data-theme='dark'] .app-shell-liquid .admin-main,
+:root:not([data-theme='light']) .app-shell-liquid .admin-main {
+  background: radial-gradient(circle at 92% 0%, rgb(46 212 199 / .14), transparent 27rem), var(--bg);
+}
+:root[data-theme='dark'] .app-shell-liquid .admin-main .card,
+:root[data-theme='dark'] .app-shell-liquid .admin-side,
+:root:not([data-theme='light']) .app-shell-liquid .admin-main .card,
+:root:not([data-theme='light']) .app-shell-liquid .admin-side {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+  backdrop-filter: none;
+}
+:root[data-theme='dark'] .app-shell-liquid .admin-side a[aria-current='page'],
+:root:not([data-theme='light']) .app-shell-liquid .admin-side a[aria-current='page'] {
+  background: var(--ocean-800);
+  color: var(--ocean-50);
+  box-shadow: inset 3px 0 var(--ocean-400);
+}
