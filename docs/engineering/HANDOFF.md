@@ -1,5 +1,39 @@
 # Handoff — content foundation
 
+## 2026-12-01 — Guardian, recommendations and asset controls
+
+### Implemented and deployed
+
+- Applied `20261201183000_personalization_guardian_and_asset_access.sql` and
+  `20261201190000_staff_personalization_directory.sql` to Supabase.
+- Staff can use `/support` in the admin portal to link an existing guardian
+  account to a learner, recording mandatory consent evidence, and to create a
+  teacher-approved personal recommendation in English or Dhivehi.
+- Guardians can use `/guardian` in the learner portal to see only children for
+  whom they hold an active `learning_data` consent. The summary RPC exposes
+  only published results, attendance, and published announcements.
+- Learners see only their own published teacher recommendations on their
+  dashboard. Direct browser writes are blocked by RLS.
+- The `gaabe-private-assets` Worker now calls a server-authorized asset RPC on
+  every retrieval. It requires staff organization membership or a learner's
+  active enrollment, logs the authorized delivery, keeps R2 private, and
+  returns strict no-store, nosniff, deny-frame and no-referrer headers.
+- Deployed admin release `03d045e1-8318-4034-96c3-edfa9fd95219` and learner
+  release `f3e668ad-d7e7-48f5-980b-be00f11cf8f5`.
+
+### Verification and limits
+
+- `npm run typecheck` and both production builds passed. The new routes return
+  HTTP 200 on their deployed domains.
+- No real learner and guardian accounts or consent evidence were supplied, so
+  an authenticated guardian onboarding cycle has not been run. The staff UI
+  deliberately refuses to invent a guardian account or consent record.
+- Personalization is currently teacher-authored, learner-specific guidance;
+  it is not an automated profiling engine or a substitute for teacher review.
+- The delivery controls do not watermark arbitrary originals, issue expiring
+  per-page views, or prevent OS-level screenshots/screen recording. See
+  `CONTENT_PROTECTION.md` for the capability boundary.
+
 ## 2026-12-01 — Institute management foundation
 
 - Applied `20261201170000_institute_management_foundation.sql` to Supabase.
