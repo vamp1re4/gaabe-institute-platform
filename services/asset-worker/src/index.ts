@@ -114,16 +114,15 @@ export function createAssetWorker(fetcher: typeof fetch = fetch) {
 
       const match = /^\/v1\/assets\/([0-9a-f-]{36})$/.exec(url.pathname);
       if (request.method === 'GET' && match) {
-        const assetResponse = await supabase(fetcher, env, authorization, `assets?id=eq.${match[1]}&select=r2_key,original_filename,content_type,processing_status`);
+        const assetResponse = await supabase(fetcher, env, authorization, 'rpc/authorize_asset_delivery', {
+          method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ p_asset_id: match[1] }),
+        });
         if (!assetResponse.ok) return json({ error: 'asset_lookup_failed' }, 502, requestCors);
-        const [asset] = await assetResponse.json() as Array<{ r2_key: string; original_filename: string; content_type: string; processing_status: string }>;
+        const [asset] = await assetResponse.json() as Array<{ r2_key: string; original_filename: string; content_type: string }>;
         if (!asset) return json({ error: 'not_found' }, 404, requestCors);
-        // Originals are retained for processing but never rendered inline. Only
-        // processors may create a safe derivative for student-facing previews.
-        if (asset.processing_status !== 'ready') return json({ error: 'asset_not_ready' }, 409, requestCors);
         const object = await env.ASSETS.get(asset.r2_key);
         if (!object) return json({ error: 'not_found' }, 404, requestCors);
-        return new Response(object.body, { headers: { ...requestCors, 'content-type': asset.content_type, 'content-disposition': `attachment; filename="${asset.original_filename.replaceAll('"', '')}"`, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
+        return new Response(object.body, { headers: { ...requestCors, 'content-type': asset.content_type, 'content-disposition': `inline; filename="${asset.original_filename.replaceAll('"', '')}"`, 'cache-control': 'private, no-store, max-age=0', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer' } });
       }
       return json({ error: 'not_found' }, 404, requestCors);
     },
