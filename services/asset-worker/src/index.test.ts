@@ -82,12 +82,15 @@ describe('asset worker', () => {
     expect(env.ASSETS.delete).toHaveBeenCalledOnce();
   });
 
-  it('does not return an original asset before processing completes', async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify([{ r2_key: 'organizations/org/assets/asset', original_filename: 'lesson.pdf', content_type: 'application/pdf', processing_status: 'queued' }]), { status: 200 }));
+  it('does not read R2 when server-side authorization rejects an asset', async () => {
+    // The authorization RPC filters non-ready assets before the Worker can
+    // resolve an R2 key, so queued originals have no delivery path here.
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify([]), { status: 200 }));
     const worker = createAssetWorker(fetcher);
     const response = await worker.fetch(new Request('https://assets.example.test/v1/assets/00000000-0000-4000-8000-000000000002', { headers: { authorization: 'Bearer firebase-token' } }), env);
-    expect(response.status).toBe(409);
-    expect(await response.json()).toEqual({ error: 'asset_not_ready' });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'not_found' });
+    expect(String(fetcher.mock.calls[0]?.[0])).toContain('/rest/v1/rpc/authorize_asset_delivery');
     expect(env.ASSETS.get).not.toHaveBeenCalled();
   });
 });

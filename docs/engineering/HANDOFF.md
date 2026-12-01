@@ -1,5 +1,34 @@
 # Handoff — content foundation
 
+## 2026-12-01 — Item 7 hardening baseline
+
+- Deployed `gaabe-private-assets` version
+  `d8e88583-0ab6-4430-bbaf-9be369c28301` and `gaabe-ai-gateway` version
+  `70fd7801-56d5-4203-a455-fb226c3639cd`.
+- Asset and AI error responses now explicitly use no-store and defensive
+  browser headers. AI browser routes stream and bound request bodies to 16 KiB
+  before parsing, rather than buffering unbounded JSON.
+- Corrected the asset Worker test to assert the current server-authorized R2
+  flow. Targeted asset/AI tests passed (9 tests), as did both Worker typechecks.
+- Supabase security audit confirmed browser-facing SECURITY DEFINER RPCs are
+  executable by the `anon` database role because Firebase tokens map there.
+  Each such function validates the dedicated Firebase token and its own actor
+  authorization. Service-only RPCs are separately denied to `anon` and
+  `authenticated`. This is an architectural caveat, not a clean-linter claim.
+- Added `OPERATIONS.md` and `CLIENT_ONBOARDING.md` with backup/restore,
+  incident, child-data, account-transfer, and real-content acceptance steps.
+
+### Still required before launch
+
+- Configure and validate a distributed rate-limiting control (Cloudflare WAF,
+  Rate Limiting, or a reviewed Durable Object design); no in-memory substitute
+  is represented as production protection.
+- Run authenticated cross-user/RLS adversarial tests with real non-production
+  learner, guardian, and staff accounts.
+- Enable client-controlled backup retention and perform a non-production
+  restore drill. Client legal approval is required for privacy, consent,
+  retention, and incident-notification policies.
+
 ## 2026-12-01 — Guardian, recommendations and asset controls
 
 ### Implemented and deployed
