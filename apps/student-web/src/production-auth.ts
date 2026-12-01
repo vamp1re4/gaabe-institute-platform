@@ -78,6 +78,21 @@ export async function signOutProduction() {
   if (clients) await signOut(clients.auth);
 }
 
+export type GuardianChild = { learner_uid: string; learner_name: string; preferred_locale: 'en' | 'dv' };
+export type GuardianSummary = { recent_results: Array<{ id: string; awarded_marks: number; maximum_marks: number; feedback: string | null; published_at: string }>; attendance: Array<{ date: string; status: string }>; announcements: Array<{ id: string; title: string; body: string; locale: string; published_at: string }> };
+export async function loadGuardianChildren() {
+  if (!clients) return [] as GuardianChild[];
+  const { data, error } = await clients.supabase.rpc('get_my_guardian_children');
+  if (error) throw error;
+  return (data ?? []) as GuardianChild[];
+}
+export async function loadGuardianChildSummary(learnerUid: string) {
+  if (!clients) throw new Error('Production portal is not configured.');
+  const { data, error } = await clients.supabase.rpc('get_guardian_child_summary', { p_learner_uid: learnerUid });
+  if (error || !data) throw error ?? new Error('Guardian summary is unavailable.');
+  return data as GuardianSummary;
+}
+
 /** Starts Stripe-hosted test Checkout. The browser never receives Stripe secrets. */
 export async function startTestCheckout(plan: 'standard' | 'premium') {
   if (!clients || !paymentsUrl || !clients.auth.currentUser) throw new Error('Sign in before selecting a plan.');
