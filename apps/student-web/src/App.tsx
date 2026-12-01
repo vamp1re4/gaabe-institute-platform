@@ -18,12 +18,14 @@ const Worksheets = lazy(() => import('./pages/Worksheets').then((m) => ({ defaul
 const Exams = lazy(() => import('./pages/Exams').then((m) => ({ default: m.Exams })));
 const PresentationPage = lazy(() => import('./pages/Presentation').then((m) => ({ default: m.PresentationPage })));
 const DocumentsPage = lazy(() => import('./pages/Documents').then((m) => ({ default: m.DocumentsPage })));
+const Results = lazy(() => import('./pages/Results').then((m) => ({ default: m.Results })));
 
 const NAV: NavItem[] = [
   { to: '/', labelKey: 'nav.home' },
   { to: '/courses', labelKey: 'nav.courses' },
   { to: '/pricing', labelKey: 'nav.pricing' },
   { to: '/dashboard', labelKey: 'nav.dashboard' },
+  { to: '/results', labelKey: 'nav.dashboard' },
 ];
 
 function ScrollToTop() {
@@ -124,6 +126,7 @@ export function App() {
             <Route path="/courses/:courseId" element={<CourseDetail />} />
             <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonPage />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/results" element={<Results />} />
             <Route path="/worksheets" element={<Worksheets />} />
             <Route path="/worksheets/:worksheetId" element={<Worksheets />} />
             <Route path="/exams" element={<Exams />} />
