@@ -1099,3 +1099,174 @@ th {
 .card-link h2 {
   font-size: 1.15rem;
 }
+
+/* ========================================================================
+   Gaabe Institute — Teal Ocean design system
+   These final semantic overrides deliberately supersede the retired Cobalt
+   demo palettes. Components consume semantic variables rather than component
+   level brand colours, keeping both portals and future routes consistent.
+   ======================================================================== */
+:root {
+  color-scheme: light;
+  --ocean-950: #062c30;
+  --ocean-800: #0b6b6e;
+  --ocean-600: #0fa3a8;
+  --ocean-400: #2ed4c7;
+  --ocean-200: #82ece4;
+  --ocean-50: #d9faf6;
+  --emerald-950: #071d16;
+  --emerald-800: #0e3b2e;
+  --emerald-700: #174d38;
+  --emerald-600: #2e7d5b;
+  --emerald-400: #5ebe97;
+  --emerald-50: #d6f7e8;
+  --neutral-0: #ffffff;
+  --neutral-50: #f5fbfa;
+  --neutral-200: #c5e4e1;
+  --neutral-500: #48696b;
+  --danger: #b91c1c;
+  --success: #2e7d5b;
+  --warning: #92400e;
+  --info: #0b6b6e;
+  --disabled: #8aa6a5;
+
+  --bg: var(--neutral-50);
+  --surface: var(--neutral-0);
+  --surface-2: var(--ocean-50);
+  --surface-elevated: var(--neutral-0);
+  --text: var(--ocean-950);
+  --text-muted: var(--neutral-500);
+  --border: var(--neutral-200);
+  --primary: var(--ocean-800);
+  --primary-hover: var(--ocean-950);
+  --primary-contrast: #ffffff;
+  --accent: var(--emerald-600);
+  --accent-soft: var(--emerald-50);
+  --focus: var(--ocean-800);
+  --header-bg: var(--ocean-50);
+  --header-text: var(--ocean-950);
+  --worksheet-canvas: #ffffff;
+  --glass-frost: rgb(255 255 255 / 0.88);
+  --glass-border: rgb(197 228 225 / 0.9);
+  --shadow: 0 1px 2px rgb(6 44 48 / 0.05), 0 12px 28px rgb(6 44 48 / 0.08);
+  --radius: 0.875rem;
+  --radius-sm: 0.5rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #041c20;
+  --surface: #062c30;
+  --surface-2: #0b3539;
+  --surface-elevated: #104348;
+  --text: #d9faf6;
+  --text-muted: #a3c9c7;
+  --border: #245458;
+  --primary: #2ed4c7;
+  --primary-hover: #82ece4;
+  --primary-contrast: #062c30;
+  --accent: #5ebe97;
+  --accent-soft: #0e3b2e;
+  --focus: #82ece4;
+  --header-bg: #062c30;
+  --header-text: #d9faf6;
+  --worksheet-canvas: #102d30;
+  --danger: #f87171;
+  --success: #5ebe97;
+  --warning: #fbbf24;
+  --info: #82ece4;
+  --disabled: #678886;
+  --glass-frost: rgb(6 44 48 / 0.9);
+  --glass-border: rgb(36 84 88 / 0.9);
+  --shadow: 0 2px 4px rgb(0 0 0 / 0.24), 0 16px 34px rgb(0 0 0 / 0.2);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #041c20; --surface: #062c30; --surface-2: #0b3539; --surface-elevated: #104348;
+    --text: #d9faf6; --text-muted: #a3c9c7; --border: #245458; --primary: #2ed4c7;
+    --primary-hover: #82ece4; --primary-contrast: #062c30; --accent: #5ebe97; --accent-soft: #0e3b2e;
+    --focus: #82ece4; --header-bg: #062c30; --header-text: #d9faf6; --worksheet-canvas: #102d30;
+    --danger: #f87171; --success: #5ebe97; --warning: #fbbf24; --info: #82ece4; --disabled: #678886;
+    --glass-frost: rgb(6 44 48 / 0.9); --glass-border: rgb(36 84 88 / 0.9);
+    --shadow: 0 2px 4px rgb(0 0 0 / 0.24), 0 16px 34px rgb(0 0 0 / 0.2);
+  }
+}
+
+/* Shared interaction, form and data patterns. */
+body { background: var(--bg); color: var(--text); }
+button, a, input, select, textarea { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease; }
+.btn:active:not([disabled]) { transform: translateY(1px); }
+.btn[disabled], .btn[aria-disabled='true'] { background: var(--disabled); border-color: transparent; color: #ffffff; opacity: .72; }
+.btn-gold, .badge-gold { background: var(--accent); color: #ffffff; }
+.btn-gold:hover { background: var(--emerald-700); }
+.badge { background: var(--ocean-50); color: var(--ocean-950); border-radius: var(--radius-sm); }
+.badge-danger { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+.notice { border-inline-start-color: var(--info); background: color-mix(in srgb, var(--info) 9%, var(--surface)); }
+.notice-error { border-inline-start-color: var(--danger); background: color-mix(in srgb, var(--danger) 11%, var(--surface)); }
+.notice-ok { border-inline-start-color: var(--success); background: color-mix(in srgb, var(--success) 12%, var(--surface)); }
+.demo-banner { background: var(--ocean-50); color: var(--ocean-950); border-block-end-color: var(--neutral-200); }
+.theme-control { display: inline-flex; }
+.theme-select { min-height: 2.25rem; inline-size: auto; max-inline-size: 7rem; padding-block: .25rem; background: transparent; color: var(--header-text); border-color: color-mix(in srgb, var(--header-text) 32%, transparent); }
+.theme-select option { background: var(--surface); color: var(--text); }
+.lang-switch .is-selected { background: color-mix(in srgb, var(--primary) 14%, transparent); border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+
+/* Student portal: calm frosted minimalism — teal light, not decorative glass. */
+.app-shell-frosted {
+  --header-bg: rgb(217 250 246 / .88);
+  background: radial-gradient(circle at 92% -5%, rgb(130 236 228 / .32), transparent 31rem), linear-gradient(145deg, #f5fbfa 15%, #ecf8f7 55%, #f5fbfa);
+}
+.app-shell-frosted .site-header { background: var(--header-bg); border-block-end: 1px solid var(--border); backdrop-filter: blur(10px); }
+.app-shell-frosted .brand-mark { background: var(--ocean-800); color: #fff; }
+.app-shell-frosted .card { background: rgb(255 255 255 / .88); border-color: var(--glass-border); box-shadow: var(--shadow); backdrop-filter: blur(8px); }
+.app-shell-frosted .hero { background: linear-gradient(145deg, var(--ocean-950), var(--ocean-800)); color: #fff; border-block-end: 0; }
+.app-shell-frosted .hero p { color: #d9faf6; }
+.app-shell-frosted .progress > span { background: var(--ocean-600); }
+.app-shell-frosted .slide { background: linear-gradient(145deg, var(--ocean-950), var(--ocean-800)); border-color: var(--ocean-400); }
+
+/* Admin portal: information-rich ocean surfaces with restrained translucency. */
+.app-shell-liquid { background: var(--bg); }
+.app-shell-liquid .site-header { background: var(--header-bg); border-block-end: 1px solid var(--border); backdrop-filter: blur(10px); }
+.app-shell-liquid .brand-mark { background: var(--ocean-950); color: var(--ocean-200); }
+.app-shell-liquid .admin-main { background: radial-gradient(circle at 92% 0%, rgb(130 236 228 / .2), transparent 27rem), var(--bg); }
+.app-shell-liquid .admin-main .card, .app-shell-liquid .admin-side { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow); backdrop-filter: none; }
+.app-shell-liquid .admin-side a[aria-current='page'] { background: var(--ocean-50); color: var(--ocean-950); box-shadow: inset 3px 0 var(--ocean-800); }
+
+:root[data-theme='dark'] .app-shell-frosted,
+:root[data-theme='dark'] .app-shell-liquid { background: var(--bg); }
+:root[data-theme='dark'] .app-shell-frosted { background: radial-gradient(circle at 92% -5%, rgb(15 163 168 / .18), transparent 31rem), var(--bg); }
+:root[data-theme='dark'] .app-shell-frosted .site-header,
+:root[data-theme='dark'] .app-shell-liquid .site-header { background: var(--header-bg); }
+:root[data-theme='dark'] .app-shell-frosted .card,
+:root[data-theme='dark'] .app-shell-liquid .admin-main .card,
+:root[data-theme='dark'] .app-shell-liquid .admin-side { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow); }
+:root[data-theme='dark'] .app-shell-liquid .admin-main { background: radial-gradient(circle at 92% 0%, rgb(15 163 168 / .14), transparent 27rem), var(--bg); }
+:root[data-theme='dark'] .app-shell-liquid .admin-side a[aria-current='page'] { background: var(--surface-elevated); color: var(--text); box-shadow: inset 3px 0 var(--ocean-400); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .app-shell-frosted,
+  :root:not([data-theme='light']) .app-shell-liquid { background: var(--bg); }
+  :root:not([data-theme='light']) .app-shell-frosted .card,
+  :root:not([data-theme='light']) .app-shell-liquid .admin-main .card,
+  :root:not([data-theme='light']) .app-shell-liquid .admin-side { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow); }
+}
+
+/* Content surfaces stay readable and do not invert source documents. */
+.table-wrap, input[type='text'], input[type='email'], input[type='password'], input[type='search'], input[type='number'], select, textarea { background: var(--surface); color: var(--text); border-color: var(--border); }
+.table-wrap { box-shadow: 0 1px 2px rgb(6 44 48 / .04); }
+th { background: var(--surface-2); color: var(--text); }
+.choice { background: var(--surface); }
+.choice.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 8%, var(--surface)); }
+.choice.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.reading-now { background: color-mix(in srgb, var(--ocean-200) 44%, var(--surface)); outline-color: var(--ocean-800); }
+.worksheet-canvas, .document-page { background: var(--worksheet-canvas); color: var(--text); }
+.progress > span { background: var(--ocean-600); }
+.stat { color: var(--ocean-800); }
+:root[data-theme='dark'] .stat { color: var(--ocean-400); }
+
+/* Safe focus and RTL presentation. */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[dir='rtl'] .theme-select { direction: rtl; }
+[dir='rtl'] .admin-side a[aria-current='page'] { box-shadow: inset -3px 0 var(--ocean-800); }
+@media (max-width: 42rem) { .admin-main { padding-inline: var(--space-3); } .card { padding: var(--space-4); } .theme-select { max-inline-size: 5.5rem; } }

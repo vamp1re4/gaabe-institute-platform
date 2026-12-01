@@ -1,5 +1,17 @@
 # Handoff — content foundation
 
+## 2026-12-01 — Teal Ocean UI/UX overhaul
+
+- Replaced the retired Cobalt/blue-pink/blue-red visual directions with the
+  shared Teal Ocean and selective Midnight Emerald semantic design system.
+- Implemented independent light, dark, and system theme preference behavior,
+  persistent local fallback, startup theme application, theme-aware browser
+  chrome, Teal student frosted surfaces, and structured admin surfaces.
+- Updated shared buttons, badges, notices, cards, forms, tables, worksheet
+  surfaces, document chrome, progress indicators, navigation, focus states and
+  mobile density without changing product APIs or business logic.
+- See `DESIGN_SYSTEM.md` for token and typography ownership.
+
 ## 2026-12-01 — Item 7 hardening baseline
 
 - Deployed `gaabe-private-assets` version
