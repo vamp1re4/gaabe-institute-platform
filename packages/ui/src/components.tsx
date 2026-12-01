@@ -79,27 +79,72 @@ export function DemoBanner({ messageKey = 'common.demoNotice' }: { messageKey?: 
 
 /* ---------- language + theme ---------- */
 
+function BritishFlag() {
+  return (
+    <svg className="control-icon flag-icon" viewBox="0 0 28 18" aria-hidden="true" focusable="false">
+      <rect width="28" height="18" fill="#012169" />
+      <path d="M0 0 28 18M28 0 0 18" stroke="#fff" strokeWidth="4" />
+      <path d="M0 0 28 18M28 0 0 18" stroke="#c8102e" strokeWidth="1.8" />
+      <path d="M14 0v18M0 9h28" stroke="#fff" strokeWidth="6" />
+      <path d="M14 0v18M0 9h28" stroke="#c8102e" strokeWidth="3.2" />
+    </svg>
+  );
+}
+
+function MaldivianFlag() {
+  return (
+    <svg className="control-icon flag-icon" viewBox="0 0 28 18" aria-hidden="true" focusable="false">
+      <rect width="28" height="18" rx="1" fill="#d21034" />
+      <rect x="5" y="4" width="18" height="10" fill="#007e3a" />
+      <path d="M16.8 6.3a3.3 3.3 0 1 0 0 5.4 3.8 3.8 0 1 1 0-5.4Z" fill="#fff" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M20.1 15.3A8.4 8.4 0 0 1 8.7 3.9 8.5 8.5 0 1 0 20.1 15.3Z" fill="none" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
 export function LanguageSwitcher() {
   const { locale, setLocale, t } = useI18n();
   return (
     <div className="lang-switch" role="group" aria-label={t('nav.language')}>
-      {(Object.keys(LOCALES) as Locale[]).map((l) => (
+      {(Object.keys(LOCALES) as Locale[]).map((l) => {
+        const isDhivehi = l === 'dv';
+        return (
         <button
           key={l}
           type="button"
-          className={`btn btn-ghost btn-sm${locale === l ? ' is-selected' : ''}`}
+          className={`icon-control language-control${locale === l ? ' is-selected' : ''}`}
           lang={LOCALES[l].bcp47}
           aria-pressed={locale === l}
+          aria-label={isDhivehi ? 'ދިވެހި — Maldivian' : 'English — British'}
+          title={isDhivehi ? 'ދިވެހި' : 'English'}
           onClick={() => setLocale(l)}
         >
-          {LOCALES[l].nativeLabel}
+          {isDhivehi ? <MaldivianFlag /> : <BritishFlag />}
+          <span className="sr-only">{LOCALES[l].nativeLabel}</span>
         </button>
-      ))}
+      );
+      })}
     </div>
   );
 }
 
-type Theme = 'light' | 'dark' | 'system';
+type Theme = 'light' | 'dark';
 const THEME_KEY = 'gaabe.theme';
 
 export function ThemeToggle() {
@@ -111,29 +156,31 @@ export function ThemeToggle() {
     } catch {
       /* ignore */
     }
-    return 'system';
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'system') root.removeAttribute('data-theme');
-    else root.setAttribute('data-theme', theme);
+    root.setAttribute('data-theme', theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#041C20' : '#F5FBFA');
     try {
-      if (theme === 'system') localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, theme);
+      localStorage.setItem(THEME_KEY, theme);
     } catch {
       /* ignore */
     }
   }, [theme]);
+  const isDark = theme === 'dark';
   return (
-    <label className="theme-control">
+    <button
+      type="button"
+      className="icon-control theme-toggle"
+      aria-label={isDark ? `${t('nav.theme')}: dark. Switch to light.` : `${t('nav.theme')}: light. Switch to dark.`}
+      aria-pressed={isDark}
+      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+    >
+      {isDark ? <MoonIcon /> : <SunIcon />}
       <span className="sr-only">{t('nav.theme')}</span>
-      <select className="theme-select" value={theme} onChange={(event) => setTheme(event.target.value as Theme)} aria-label={t('nav.theme')}>
-        <option value="system">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </label>
+    </button>
   );
 }
 
